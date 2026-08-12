@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GN&M — Votre avis</title>
+<style>
+  :root {
+    --teal: #0F4C46;
+    --seafoam: #6FA98A;
+    --sand: #E8C468;
+    --offwhite: #FBF9F4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--teal);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    background: var(--offwhite);
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 28px 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  h1 {
+    font-family: Georgia, serif;
+    color: var(--teal);
+    font-size: 22px;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  p.sub {
+    color: #5F5E5A;
+    font-size: 13px;
+    text-align: center;
+    margin: 0 0 20px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--teal);
+    font-weight: bold;
+    margin: 14px 0 6px;
+  }
+  input[type=text], input[type=tel], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #D3D1C7;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    background: white;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .stars {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin: 6px 0 4px;
+  }
+  .star {
+    font-size: 38px;
+    cursor: pointer;
+    color: #D3D1C7;
+    transition: color 0.15s;
+    user-select: none;
+  }
+  .star.active { color: var(--sand); }
+  .reco-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  .reco-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 2px solid var(--seafoam);
+    background: white;
+    color: var(--teal);
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .reco-btn.selected {
+    background: var(--seafoam);
+    color: white;
+  }
+  button.submit {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    border: none;
+    border-radius: 25px;
+    background: var(--sand);
+    color: #412402;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button.submit:disabled { opacity: 0.6; }
+  .success {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .success h2 {
+    color: var(--teal);
+    font-family: Georgia, serif;
+  }
+  .error {
+    color: #B0413E;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 10px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Votre avis compte</h1>
+    <p class="sub">Gabon Nettoyage &amp; Multiservices — 2 minutes suffisent</p>
+
+    <form id="reviewForm">
+      <label for="name">Votre nom</label>
+      <input type="text" id="name" required placeholder="Ex : Mme Nguema">
+
+      <label for="phone">Votre téléphone</label>
+      <input type="tel" id="phone" required placeholder="Ex : 077 12 34 56">
+
+      <label for="zone">Zone</label>
+      <select id="zone" required>
+        <option value="">Choisir...</option>
+        <option>Libreville</option>
+        <option>Owendo</option>
+        <option>Akanda</option>
+        <option>Port-Gentil</option>
+        <option>Moanda</option>
+        <option>Franceville</option>
+        <option>Autre</option>
+      </select>
+
+      <label for="service">Type de prestation</label>
+      <select id="service" required>
+        <option value="">Choisir...</option>
+        <option>Ménage</option>
+        <option>Lavage / Repassage</option>
+        <option>Ménage + Lavage</option>
+        <option>Nettoyage entreprise / site</option>
+        <option>Autre</option>
+      </select>
+
+      <label>Votre note</label>
+      <div class="stars" id="stars">
+        <span class="star" data-val="1">★</span>
+        <span class="star" data-val="2">★</span>
+        <span class="star" data-val="3">★</span>
+        <span class="star" data-val="4">★</span>
+        <span class="star" data-val="5">★</span>
+      </div>
+
+      <label>Recommanderiez-vous GN&amp;M ?</label>
+      <div class="reco-buttons">
+        <button type="button" class="reco-btn" id="recoYes">Oui</button>
+        <button type="button" class="reco-btn" id="recoNo">Non</button>
+      </div>
+
+      <label for="comment">Commentaire (facultatif)</label>
+      <textarea id="comment" placeholder="Dites-nous en plus..."></textarea>
+
+      <button type="submit" class="submit" id="submitBtn">Envoyer mon avis</button>
+      <p class="error" id="errorMsg">Une erreur est survenue. Merci de réessayer.</p>
+    </form>
+  </div>
+
+<script>
+const SUPABASE_URL = "https://nqeudqupiydynxtaxxoo.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xZXVkcXVwaXlkeW54dGF4eG9vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzMTE2MjYsImV4cCI6MjA5OTg4NzYyNn0.VfgaGjQ0q87-Tcq5tzOw3beQeuMwc-lZ89p8UvRtXLs";
+
+let rating = 0;
+let recommend = null;
+
+const starEls = document.querySelectorAll(".star");
+starEls.forEach(el => {
+  el.addEventListener("click", () => {
+    rating = parseInt(el.dataset.val, 10);
+    starEls.forEach(s => {
+      s.classList.toggle("active", parseInt(s.dataset.val, 10) <= rating);
+    });
+  });
+});
+
+document.getElementById("recoYes").addEventListener("click", () => {
+  recommend = true;
+  document.getElementById("recoYes").classList.add("selected");
+  document.getElementById("recoNo").classList.remove("selected");
+});
+document.getElementById("recoNo").addEventListener("click", () => {
+  recommend = false;
+  document.getElementById("recoNo").classList.add("selected");
+  document.getElementById("recoYes").classList.remove("selected");
+});
+
+document.getElementById("reviewForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errorMsg = document.getElementById("errorMsg");
+  errorMsg.style.display = "none";
+
+  if (rating === 0) {
+    errorMsg.textContent = "Merci de choisir une note en étoiles.";
+    errorMsg.style.display = "block";
+    return;
+  }
+
+  const submitBtn = document.getElementById("submitBtn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Envoi en cours...";
+
+  const payload = {
+    client_name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    zone: document.getElementById("zone").value,
+    service_type: document.getElementById("service").value,
+    rating: rating,
+    would_recommend: recommend,
+    comment: document.getElementById("comment").value || null,
+    follow_up_status: rating <= 3 ? "a_rappeler" : "cloture"
+  };
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/client_reviews`, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error("Request failed");
+
+    document.getElementById("card").innerHTML = `
+      <div class="success">
+        <h2>Merci !</h2>
+        <p>Votre avis a bien été envoyé à GN&amp;M.<br>Nous vous remercions pour votre confiance.</p>
+      </div>
+    `;
+  } catch (err) {
+    errorMsg.textContent = "Une erreur est survenue. Merci de réessayer ou de nous contacter directement.";
+    errorMsg.style.display = "block";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Envoyer mon avis";
+  }
+});
+</script>
+</body>
+</html>
